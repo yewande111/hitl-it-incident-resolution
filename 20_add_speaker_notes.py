@@ -1,7 +1,8 @@
-"""Step 20: add plain-English speaker notes to the existing presentation, and write a printable speaking guide.
+"""Step 20: write "Things to say.docx" (plain-English explanation for each slide, limitations and likely questions).
 
-Only the notes are changed. The slides themselves are left exactly as they are (they may have been edited
-in PowerPoint after step 19), so run this on the saved file and do not rebuild it with step 19.
+The explanation lives in this Word document and NOT in the PowerPoint notes (Omolara's choice, 2026-12-10), so this
+step also clears any speaker notes from the presentation. The slides themselves are left exactly as they are
+(they were edited and approved after step 19), so never rebuild the presentation with step 19.
 
 Every number comes from the dissertation (Chapter 4) or the result files.
 
@@ -16,7 +17,7 @@ from pptx import Presentation
 
 ROOT = Path(__file__).resolve().parent.parent
 PPTX = ROOT / "Presentation - HITL Ticket Classification.pptx"
-GUIDE = ROOT / "Presentation - Speaking Guide.docx"
+GUIDE = ROOT / "Things to say.docx"
 
 # (minutes, say, if_asked) for each slide. Spoken English, so "I" is fine here.
 NOTES = [
@@ -223,16 +224,14 @@ QA = [
 ]
 
 
-def write_notes():
+def clear_notes():
     prs = Presentation(PPTX)
     assert len(prs.slides) == len(NOTES) == 10
-    for slide, (mins, say, asked) in zip(prs.slides, NOTES):
-        text = ["SAY (about %s minute%s):" % (("%g" % mins), "" if mins == 1 else "s")] + say
-        if asked:
-            text += ["", "IF ASKED:"] + asked
-        slide.notes_slide.notes_text_frame.text = "\n\n".join(text)
+    for slide in prs.slides:
+        if slide.has_notes_slide:
+            slide.notes_slide.notes_text_frame.text = ""
     prs.save(PPTX)
-    print(f"added notes to {len(prs.slides)} slides in {PPTX.name}")
+    print(f"cleared the speaker notes from {len(prs.slides)} slides in {PPTX.name}")
 
 
 def write_guide():
@@ -241,7 +240,7 @@ def write_guide():
     st.font.name = "Arial"
     st.font.size = Pt(11)
 
-    d.add_heading("Speaking guide for the panel presentation", 0)
+    d.add_heading("Things to say", 0)
     d.add_paragraph("Evaluating the Effectiveness of Human in the Loop Feedback on the Accuracy of AI Driven IT Ticket "
                     "Classification. Omolara Ibikunle.")
     d.add_heading("The main message", 1)
@@ -272,12 +271,14 @@ def write_guide():
               "next step.\" That is an honest and strong answer.",
               "Use the same three steps for every limitation: what the limit is, why it matters, and what you did "
               "about it or what comes next.",
-              "The speaker notes are in PowerPoint's presenter view: Slide Show, then Presenter View."]:
+              "Keep this document open or printed next to you. The slides have no notes."]:
         d.add_paragraph(s, style="List Bullet")
 
     d.add_heading("Slide by slide: what to say", 1)
     for i, (topic, n) in enumerate(zip(topics, NOTES), 1):
-        d.add_heading(f"Slide {i}: {topic} (about {n[0]:g} min)", 2)
+        d.add_heading(f"Slide {i}", 2)
+        sub = d.add_paragraph()
+        sub.add_run(f"{topic} (about {n[0]:g} minute{'' if n[0] == 1 else 's'})").italic = True
         for para in n[1]:
             d.add_paragraph(para)
         if n[2]:
@@ -318,5 +319,5 @@ def write_guide():
 
 
 if __name__ == "__main__":
-    write_notes()
+    clear_notes()
     write_guide()
