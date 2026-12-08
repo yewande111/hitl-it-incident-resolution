@@ -63,7 +63,7 @@ for i in range(3):
     arrow(xs[i] + ws[i] + 0.04, yB + h / 2, xs[i + 1] - 0.04, yB + h / 2)
 
 # Combined findings box on the right, fed by both rows
-box(10.4, 2.15, 1.45, 2.6, 'Combined\nfindings for\nChapter Four:\naccuracy,\nhuman effort,\nand user trust', fill=NAVY, color='white', size=10, bold=True)
+box(10.4, 2.15, 1.45, 2.6, 'Combined\nfindings for\nChapter 4:\naccuracy,\nhuman effort,\nand user trust', fill=NAVY, color='white', size=10, bold=True)
 arrow(xs[3] + ws[3] + 0.04, yA + h / 2, 10.36, yA + h / 2)
 arrow(xs[3] + ws[3] + 0.04, yB + h / 2, 10.36, yB + h / 2)
 

@@ -345,6 +345,17 @@ def _set_cell(cell, text):
         r.text = ""
 
 
+def refresh_figure_3_1(doc):
+    """Use the current research design diagram for Figure 3.1. It was redrawn on 2026-11-21 to say
+    "Chapter 4" instead of "Chapter Four"; the chapter files still hold the old picture."""
+    cap = next(p for p in doc.paragraphs if p.text.startswith("Figure 3.1:"))
+    el = cap._p.getprevious()
+    blips = list(el.iter(qn("a:blip"))) if el is not None else []
+    assert blips, "no picture before the Figure 3.1 caption"
+    part = doc.part.related_parts[blips[0].get(qn("r:embed"))]
+    part._blob = (ROOT / "code" / "results" / "research_design_diagram.png").read_bytes()
+
+
 def add_results_summary(doc):
     """Supervisor feedback, 2026-11-21: summarise the main results in one table at the start of Chapter 4,
     keeping every detailed table. The new table becomes Table 4.1, so the others move up by one."""
@@ -708,6 +719,7 @@ def main():
     setup_styles(doc, text_w)
     fit_to_page(doc, text_w)
     chapter_digits(doc)
+    refresh_figure_3_1(doc)
     add_results_summary(doc)
     spell_out_chapter4(doc)
     figs, tabs = mark_captions(doc)
